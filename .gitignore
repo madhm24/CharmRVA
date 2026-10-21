@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode per-user files (everyone has their own)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Build output
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.swiftpm/
+.build/
