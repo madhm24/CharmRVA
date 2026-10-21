@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Charm RVA",
+    "slug": "charmrva",
+    "version": "1.0.0",
+    "scheme": "charmrva",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "edu.vcu.cmsc355.charmrva"
+    },
+    "android": {
+      "package": "edu.vcu.cmsc355.charmrva",
+      "adaptiveIcon": {
+        "backgroundColor": "#9CAF88",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

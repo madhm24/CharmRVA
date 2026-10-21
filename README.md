@@ -1,7 +1,9 @@
 # Charm RVA 🍀
 
-An iOS app that helps young adults in Richmond find events that match their interests.
+An app that helps young adults in Richmond find events that match their interests.
 CMSC 355, Group 06: Julia Nguyen, Kinza Nasar, Madhuri Murali, Danvi Bui, Niati Kottury, Mitha Rachamadugu.
+
+Built with **Expo (React Native)**, so one codebase runs on **iPhone, Android, and the web**, and you can work on it from **Mac, Windows, or Linux**. No Xcode needed.
 
 **Current milestone:** sign up / sign in flow (UC01) that leads to a welcome page.
 
@@ -9,13 +11,39 @@ CMSC 355, Group 06: Julia Nguyen, Kinza Nasar, Madhuri Murali, Danvi Bui, Niati 
 
 ## Running the app
 
-You need a Mac with **Xcode 16 or newer** (free on the Mac App Store).
+### One-time setup
 
-1. Open `CharmRVA.xcodeproj` (double-click it).
-2. At the top of Xcode, pick a simulator, like **iPhone 16**.
-3. Press **⌘R** (or the ▶ button).
+1. Install **Node.js LTS** from [nodejs.org](https://nodejs.org).
+2. Install **VS Code** (or any editor).
+3. Optional: install **Expo Go** on your phone ([iPhone](https://apps.apple.com/app/expo-go/id982107779) / [Android](https://play.google.com/store/apps/details?id=host.exp.exponent)).
 
-To run on your own iPhone: select the **CharmRVA** target → **Signing & Capabilities** → pick your Apple ID under **Team**. If Xcode says the bundle ID is taken, change `edu.vcu.cmsc355.charmrva` to something unique like `edu.vcu.cmsc355.charmrva.yourname`.
+### Every time
+
+Open a terminal in the project folder (in VS Code: **Terminal → New Terminal**), then:
+
+```bash
+npm install      # first time, and whenever package.json changes
+npm start
+```
+
+A QR code and a menu appear in the terminal:
+
+| To run it on… | Do this |
+|---|---|
+| **A web browser** (fastest) | Press **w** |
+| **Your iPhone** | Open the Camera app and scan the QR code (opens in Expo Go) |
+| **Your Android phone** | Open Expo Go and scan the QR code |
+
+Your phone and computer need to be on the **same Wi-Fi**. On campus Wi-Fi that blocks this, run `npx expo start --tunnel` instead.
+
+When you save a file, the app reloads by itself.
+
+### Checking your code
+
+```bash
+npm run typecheck   # TypeScript errors
+npm run lint        # code style
+```
 
 ## What works right now
 
@@ -34,7 +62,7 @@ Rules that are enforced:
 - **BR01** one account per phone number / email (and per username)
 - **BR02** codes expire after 10 minutes
 - **BR03** passwords need 8+ characters, a letter, a number, and a special character
-- **BR04** minimum age is set to 13 for now in `Validator.minimumAge` (team still needs to decide)
+- **BR04** minimum age is set to 13 for now in `src/lib/validator.ts` (`MINIMUM_AGE`). The team still needs to decide.
 - **E01** invalid fields are highlighted with a message
 - **E02** duplicate phone/email offers "Sign in instead"
 - **E03** 5 wrong codes locks verification for 15 minutes
@@ -43,84 +71,59 @@ Rules that are enforced:
 
 There's no backend or SMS/email service yet, so:
 
-- The verification code is **shown on the screen** (and printed in Xcode's console).
-- Accounts are saved **only on that device/simulator** (in UserDefaults). Passwords are salted and hashed.
+- The verification code is **shown on the screen** (and printed in the terminal / browser console).
+- Accounts are saved **only on that device or browser**. Passwords are salted and hashed.
 - A demo account already exists so test case TC-04 works:
   - username `rvagirl123`, password `Charm123!`
-- On the first screen there's a **Reset demo data** button (debug builds only) that wipes all accounts.
+- On the first screen there's a **Reset demo data** link (development only) that wipes all accounts.
 
-When we add a real backend (Firebase, Supabase, etc.), only `Services/AuthService.swift` needs to change. The screens just call `beginSignup`, `resendCode`, `verify`, `signIn`, and `signOut`.
+When we add a real backend (Firebase, Supabase, etc.), only `src/lib/auth.tsx` needs to change. The screens just call `beginSignup`, `resendCode`, `verify`, `signIn`, and `signOut`.
 
 ## Project layout
 
 ```
-CharmRVA/
-├── CharmRVAApp.swift        App entry, navigation routes, RootView
-├── Design/
-│   ├── Theme.swift          Sage green colors (change them here)
-│   ├── CloverLogo.swift     Four-leaf clover drawn in code
-│   └── Components.swift     Text fields, buttons, cards, banners
-├── Models/Account.swift     Account, Organization, SignupDraft
-├── Services/
-│   ├── Validator.swift      Input rules from UC01
-│   └── AuthService.swift    Sign up, verification, sign in (demo/local)
-├── Views/                   One file per screen
-└── Assets.xcassets          App icon + accent color
+src/
+├── app/                   Every file here is a screen (Expo Router)
+│   ├── _layout.tsx        Navigation + which screens need you signed in
+│   ├── index.tsx          Welcome screen (Sign Up / Sign In)
+│   ├── account-type.tsx   User or Vendor
+│   ├── signup.tsx         Registration form (both types)
+│   ├── verify.tsx         6-digit code
+│   ├── sign-in.tsx        Sign in
+│   └── welcome.tsx        Page after signing in
+├── components/
+│   ├── CloverLogo.tsx     Four-leaf clover (SVG)
+│   └── ui.tsx             Buttons, text fields, cards, banners
+└── lib/
+    ├── theme.ts           Sage green colors (change them here)
+    ├── validator.ts       Input rules from UC01
+    └── auth.tsx           Sign up, verification, sign in (demo/local)
+assets/                    App icon, splash, favicon
 ```
 
-Any new `.swift` file you drop into the `CharmRVA` folder shows up in Xcode automatically.
+To add a new screen, add a file to `src/app/`. For example, `src/app/survey.tsx` becomes the `/survey` route.
+
+## Building a real app later
+
+When it's time to put it on a phone without Expo Go, or submit to the App Store, use **EAS Build**. It builds in the cloud, so you still don't need a Mac:
+
+```bash
+npx eas-cli@latest build --platform ios       # or android
+```
 
 ---
-
-## Putting this on GitHub (first time, one person does this)
-
-### Option A: Terminal
-
-1. Go to [github.com/new](https://github.com/new).
-   - Name it `CharmRVA`.
-   - **Don't** check "Add a README" or ".gitignore" (we already have them).
-   - Click **Create repository** and copy the URL it shows (looks like `https://github.com/YOUR-USERNAME/CharmRVA.git`).
-2. Open Terminal and go into this folder (the one with this README):
-   ```bash
-   cd path/to/CharmRVA
-   ```
-   Tip: type `cd ` and drag the folder into the Terminal window.
-3. Run these one at a time:
-   ```bash
-   git init
-   git add .
-   git commit -m "Sign up / sign in flow with welcome page"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/CharmRVA.git
-   git push -u origin main
-   ```
-4. If it asks for a password, GitHub wants a **personal access token**, not your normal password. The easiest fix is to install the GitHub CLI and log in once:
-   ```bash
-   brew install gh
-   gh auth login
-   ```
-   Then run `git push -u origin main` again.
-
-### Option B: GitHub Desktop (no terminal)
-
-1. Install [GitHub Desktop](https://desktop.github.com) and sign in.
-2. **File → Add Local Repository…** → choose this folder. When it says it's not a repository, click **create a repository**.
-3. Write a summary like "Sign up / sign in flow" and click **Commit to main**.
-4. Click **Publish repository**. Uncheck "Keep this code private" if the class needs it public.
-
-### Add your teammates
-
-On GitHub: repo → **Settings → Collaborators → Add people**, then enter each person's GitHub username.
 
 ## Working as a team
 
 Each teammate, once:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/CharmRVA.git
+git clone https://github.com/julianguyen230/CharmRVA.git
 cd CharmRVA
-open CharmRVA.xcodeproj
+npm install
 ```
+
+Or in GitHub Desktop: **File → Clone Repository** and pick `julianguyen230/CharmRVA`.
 
 Every time you work on something, use a branch so you don't overwrite each other:
 
@@ -128,7 +131,7 @@ Every time you work on something, use a branch so you don't overwrite each other
 git checkout main
 git pull                              # get everyone's latest work
 git checkout -b filter-events         # name it after your task
-# ...make your changes in Xcode...
+# ...make your changes...
 git add .
 git commit -m "Add filter panel"
 git push -u origin filter-events
@@ -136,4 +139,6 @@ git push -u origin filter-events
 
 Then open GitHub, click **Compare & pull request**, and have someone review it before merging into `main`.
 
-Tip: try not to have two people editing the same file at once. Xcode project files are the most likely to cause merge conflicts, and since this project uses folder syncing, adding new files won't touch `project.pbxproj`.
+In GitHub Desktop, do the same with **Current Branch → New Branch**, then **Commit**, **Publish branch**, and **Create Pull Request**.
+
+`node_modules/` is in `.gitignore` on purpose. Never commit it. Everyone runs `npm install` instead.
