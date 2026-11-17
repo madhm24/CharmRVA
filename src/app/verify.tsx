@@ -54,7 +54,7 @@ export default function Verify() {
     try {
       await verify(value);
       setError(null);
-      router.replace('/welcome');
+      router.replace('/explore');
     } catch (err) {
       setError(err instanceof AuthError ? err.message : 'Something went wrong. Please try again.');
       setCode('');

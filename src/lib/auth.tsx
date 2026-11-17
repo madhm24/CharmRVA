@@ -116,7 +116,7 @@ function formatTime(ms: number) {
   return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
-/** Pre-made account so test case TC-04 ("rvagirl123" already exists) works out of the box. */
+/** Pre-made account so the sign-up test case ("rvagirl123" already exists) works out of the box. */
 async function demoAccount(): Promise<Account> {
   const salt = Crypto.randomUUID();
   return {
@@ -132,6 +132,39 @@ async function demoAccount(): Promise<Account> {
   };
 }
 
+/** Fixed id so the mock events (and TC-04's "already published Hackathon") belong to this host. */
+export const DEMO_HOST_ID = 'demo-host';
+
+/** Pre-made verified host (vendor) account for the event test cases TC-01 to TC-04. */
+async function demoHostAccount(): Promise<Account> {
+  const salt = Crypto.randomUUID();
+  return {
+    id: DEMO_HOST_ID,
+    type: 'vendor',
+    fullName: 'Riley Host',
+    username: 'rvahost',
+    email: 'rvahost@example.com',
+    passwordSalt: salt,
+    passwordHash: await hash('Charm123!', salt),
+    organization: {
+      name: 'RVA Community Events',
+      contactPerson: 'Riley Host',
+      address: '500 E Broad St, Richmond, VA 23219',
+      category: 'Community',
+    },
+    vendorStatus: 'verified',
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/** Makes sure both demo accounts exist (older saved data on a device may not have the host yet). */
+async function withDemoAccounts(saved: Account[]): Promise<Account[]> {
+  const next = [...saved];
+  if (!next.some((a) => a.username.toLowerCase() === 'rvagirl123')) next.push(await demoAccount());
+  if (!next.some((a) => a.id === DEMO_HOST_ID)) next.push(await demoHostAccount());
+  return next;
+}
+
 type AuthContextValue = {
   ready: boolean;
   currentAccount: Account | null;
@@ -143,6 +176,7 @@ type AuthContextValue = {
   signIn: (identifier: string, password: string) => Promise<Account>;
   signOut: () => Promise<void>;
   resetDemoData: () => Promise<void>;
+  demoVerifyVendor: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -180,9 +214,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(ACCOUNTS_KEY);
-        let saved: Account[] = raw ? JSON.parse(raw) : [];
-        if (saved.length === 0) {
-          saved = [await demoAccount()];
+        const stored: Account[] = raw ? JSON.parse(raw) : [];
+        const saved = await withDemoAccounts(stored);
+        if (saved.length !== stored.length) {
           await AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(saved));
         }
         accountsRef.current = saved;
@@ -319,12 +353,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.removeItem(SESSION_KEY);
   }, []);
 
-  /** Wipes every account on this device and re-adds the demo account. */
+  /** Wipes every account on this device and re-adds the demo accounts. */
   const resetDemoData = useCallback(async () => {
     await signOut();
     updatePending(null);
-    await saveAccounts([await demoAccount()]);
+    await saveAccounts(await withDemoAccounts([]));
   }, [saveAccounts, signOut, updatePending]);
+
+  /**
+   * Stand-in for UC03 (admin verifies a vendor) until there's an admin screen:
+   * marks the signed-in vendor as verified so they can post events (BR01).
+   */
+  const demoVerifyVendor = useCallback(async () => {
+    const me = currentAccount;
+    if (!me || me.type !== 'vendor') return;
+    const updated: Account = { ...me, vendorStatus: 'verified' };
+    await saveAccounts(accountsRef.current.map((a) => (a.id === me.id ? updated : a)));
+    setCurrentAccount(updated);
+  }, [currentAccount, saveAccounts]);
 
   return (
     <AuthContext.Provider
@@ -339,6 +385,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signIn,
         signOut,
         resetDemoData,
+        demoVerifyVendor,
       }}
     >
       {children}

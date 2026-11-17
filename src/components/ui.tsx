@@ -23,10 +23,13 @@ export function Screen({
   children,
   showBack = true,
   scroll = true,
+  inTabs = false,
 }: {
   children: React.ReactNode;
   showBack?: boolean;
   scroll?: boolean;
+  /** Tab pages: the tab bar already handles the bottom safe area. */
+  inTabs?: boolean;
 }) {
   const router = useRouter();
   const body = <View style={styles.content}>{children}</View>;
@@ -36,7 +39,7 @@ export function Screen({
       <View style={styles.cornerClover} pointerEvents="none">
         <CloverLogo size={260} color="rgba(156, 175, 136, 0.16)" />
       </View>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+      <SafeAreaView style={{ flex: 1 }} edges={inTabs ? ['top'] : ['top', 'bottom']}>
         {showBack && (
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
@@ -90,12 +93,26 @@ export function SectionTitle({ children }: { children: string }) {
 
 // MARK: - Buttons
 
-export function PrimaryButton({ title, onPress }: { title: string; onPress: () => void }) {
+export function PrimaryButton({
+  title,
+  onPress,
+  disabled,
+}: {
+  title: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.primary, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [
+        styles.primary,
+        disabled && { opacity: 0.5 },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
+      ]}
     >
       <Text style={styles.primaryText}>{title}</Text>
     </Pressable>
@@ -134,6 +151,7 @@ export function LabeledField({
   label,
   error,
   secure,
+  style,
   ...inputProps
 }: { label: string; error?: string | null; secure?: boolean } & TextInputProps) {
   const [revealed, setRevealed] = useState(false);
@@ -150,7 +168,7 @@ export function LabeledField({
         ]}
       >
         <TextInput
-          style={styles.input}
+          style={[styles.input, style]}
           placeholderTextColor="rgba(52, 69, 47, 0.4)"
           autoCapitalize="none"
           autoCorrect={false}
