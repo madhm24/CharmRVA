@@ -4,12 +4,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CloverLogo } from '@/components/CloverLogo';
 import { LinkButton, PrimaryButton, Screen, SecondaryButton, text } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useEvents } from '@/lib/events';
 import { colors } from '@/lib/theme';
 
 /** PRO01: Welcome screen with Sign Up and Sign In. */
 export default function Landing() {
   const router = useRouter();
   const { resetDemoData } = useAuth();
+  const { resetEvents } = useEvents();
   const [resetDone, setResetDone] = useState(false);
 
   return (
@@ -32,11 +34,12 @@ export default function Landing() {
           <LinkButton
             title="Reset demo data"
             onPress={async () => {
+              await resetEvents();
               await resetDemoData();
               setResetDone(true);
             }}
           />
-          {resetDone && <Text style={text.muted}>All accounts on this device were cleared.</Text>}
+          {resetDone && <Text style={text.muted}>All accounts and events on this device were reset.</Text>}
         </View>
       )}
     </Screen>

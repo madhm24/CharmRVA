@@ -3,12 +3,14 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { EventsProvider, useEvents } from '@/lib/events';
 import { colors } from '@/lib/theme';
 
 function RootStack() {
   const { ready, currentAccount } = useAuth();
+  const { ready: eventsReady } = useEvents();
 
-  if (!ready) {
+  if (!ready || !eventsReady) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream }}>
         <ActivityIndicator color={colors.sageDark} />
@@ -29,9 +31,12 @@ function RootStack() {
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
 
-      {/* Signed-in pages. */}
+      {/* Signed-in pages: the tab bar (Explore, Upcoming, Create/Host, Your Events, Profile) + event screens. */}
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="welcome" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="event/[id]" />
+        <Stack.Screen name="post-event" />
+        <Stack.Screen name="published/[id]" options={{ gestureEnabled: false }} />
       </Stack.Protected>
     </Stack>
   );
@@ -41,8 +46,10 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
-        <RootStack />
+        <EventsProvider>
+          <StatusBar style="dark" />
+          <RootStack />
+        </EventsProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

@@ -30,7 +30,7 @@ export default function SignIn() {
     try {
       await signIn(identifier, password);
       setError(null);
-      router.replace('/welcome');
+      router.replace('/explore');
     } catch (err) {
       setError(err instanceof AuthError ? err.message : 'Something went wrong. Please try again.');
     }
